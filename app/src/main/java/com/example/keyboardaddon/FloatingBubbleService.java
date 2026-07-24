@@ -9,7 +9,6 @@ import android.view.WindowManager;
 import android.view.Gravity;
 import android.graphics.PixelFormat;
 import android.os.Build;
-import android.view.ContextThemeWrapper;
 import androidx.annotation.Nullable;
 
 public class FloatingBubbleService extends Service {
@@ -29,16 +28,12 @@ public class FloatingBubbleService extends Service {
 
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
 
-        // פתרון הבעיה: שימוש ב-ContextThemeWrapper עם ערכת נושא תקינה כדי שפקודות ה-?attr יפעלו כשורה
-        ContextThemeWrapper contextThemeWrapper = new ContextThemeWrapper(this, R.style.Theme_AppCompat_Light);
+        // שימוש ישיר ב-LayoutInflater של השירות (כאשר קובץ ה-XML מתוקן עם סגנונות רגילים)
+        LayoutInflater inflater = LayoutInflater.from(this);
         
-        // יצירת LayoutInflater מתוך המעטפת המעוצבת
-        LayoutInflater inflater = LayoutInflater.from(contextThemeWrapper);
-        
-        // טעינת קובץ ה-XML של הבועה (שורה 35 המשוערת אצלך)
-        bubbleView = inflater.inflate(R.layout.your_bubble_layout, null);
+        // תיקון שם הקובץ ל-XML הנכון שיצרת (לדוגמה: bubble_layout או השם המדויק של הקובץ שלך)
+        bubbleView = inflater.inflate(R.layout.bubble_layout, null);
 
-        // הגדרת פרמטרים לחלון הצף בהתאם לגרסת האנדרואיד
         int layoutFlag;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             layoutFlag = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
@@ -58,7 +53,6 @@ public class FloatingBubbleService extends Service {
         params.x = 100;
         params.y = 100;
 
-        // הוספת התצוגה למסך
         windowManager.addView(bubbleView, params);
     }
 
